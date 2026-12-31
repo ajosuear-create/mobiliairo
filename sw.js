@@ -1,5 +1,5 @@
 // Guarda la página en el equipo. El nombre cambia con cada versión publicada.
-const CACHE = 'mobiliario-cr-4e28d0b023da';
+const CACHE = 'mobiliario-cr-b88dca5ce356';
 const PAGE = new URL('./', self.location).href;
 
 self.addEventListener('install', (e) => {
