@@ -1,35 +1,19 @@
-const CACHE = 'mobiliario-cr-0.51.0';
-const ROOT = new URL('./', self.location);
-const PAGES = [ROOT.href, new URL('guia-inicio.html', ROOT).href];
+// Guarda la página en el equipo. El nombre cambia con cada versión publicada.
+const CACHE = 'mobiliario-cr-d5aeab6b736e';
+const PAGE = new URL('./', self.location).href;
+const GUIDE = new URL('guia-inicio.html', PAGE).href;
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    await cache.addAll(PAGES.map(url => new Request(url, { cache: 'reload' })));
-    await self.skipWaiting();
-  })());
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  // `reload` evita guardar una versión vieja que el navegador tuviera en su caché.
+  e.waitUntil(caches.open(CACHE).then((c) => c.add(new Request(PAGE, { cache: 'reload' })).then(() => c.add(new Request(GUIDE, { cache: 'reload' })).catch(() => {}))));
 });
-
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key =>
-      key.startsWith('mobiliario-cr-') && key !== CACHE
-    ).map(key => caches.delete(key)));
-    await self.clients.claim();
-  })());
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) =>
+    Promise.all(keys.filter((k) => k.startsWith('mobiliario-cr-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
-self.addEventListener('fetch', event => {
-  if (event.request.mode !== 'navigate') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== ROOT.origin) return;
-  url.search = '';
-  url.hash = '';
-  const key = url.href === new URL('index.html', ROOT).href ? ROOT.href : url.href;
-  if (!PAGES.includes(key)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    return await cache.match(key) ?? fetch(event.request);
-  })());
+self.addEventListener('fetch', (e) => {
+  if (e.request.mode !== 'navigate') return;
+  const page = e.request.url.split(/[?#]/)[0] === GUIDE ? GUIDE : PAGE;
+  e.respondWith(caches.open(CACHE).then((c) => c.match(page)).then((saved) => saved ?? fetch(e.request)));
 });
