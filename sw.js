@@ -1,5 +1,5 @@
 // Guarda la página en el equipo. El nombre cambia con cada versión publicada.
-const CACHE = 'mobiliario-cr-9708f11fb1f0';
+const CACHE = 'mobiliario-cr-e380075b2b28';
 const PAGE = new URL('./', self.location).href;
 
 self.addEventListener('install', (e) => {
@@ -9,7 +9,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) =>
-    Promise.all(keys.filter((k) => k.startsWith('mobiliario-cr-') && k !== CACHE).map((k) => caches.delete(k)))));
+    Promise.all(keys.filter((k) => k.startsWith('mobiliario-cr-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.mode !== 'navigate') return;
